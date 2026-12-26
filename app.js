@@ -2,7 +2,7 @@
 /* World Compare v2 — static, no build step. */
 const I18N = {
   en: {
-    headline: "How do countries compare?", lede: "24 World Bank indicators, 25 years, up to 4 countries side by side.",
+    headline: "Compare countries side by side", lede: "24 World Bank indicators across 25 years — compare up to 4 countries at a glance.",
     pick: "Countries", search: "Search a country…", full: "Max 4 countries — remove one to add another",
     quick: "Quick compare", surprise: "Surprise me", indicator: "Indicator", all: "All", actual: "Actual", index: "Index = 100",
     png: "Download PNG", copy: "Copy link", copied: "Copied!", summary: "Latest values", csv: "Export CSV",
@@ -20,10 +20,10 @@ const I18N = {
     fastestPts: (c, p, n) => `Over the last ${n} years, <b>${c}</b> moved the most: <b>${p}</b> points.`,
   },
   tr: {
-    headline: "Ülkeler nasıl karşılaştırılır?", lede: "24 Dünya Bankası göstergesi, 25 yıl, yan yana en fazla 4 ülke.",
+    headline: "Ülkeleri yan yana kıyasla", lede: "25 yıllık 24 Dünya Bankası göstergesiyle en fazla 4 ülkeyi tek bakışta kıyaslayın.",
     pick: "Ülkeler", search: "Ülke ara…", full: "En fazla 4 ülke — eklemek için birini kaldırın",
-    quick: "Hızlı kıyas", surprise: "Şaşırt beni", indicator: "Gösterge", all: "Tümü", actual: "Gerçek", index: "Endeks = 100",
-    png: "PNG indir", copy: "Linki kopyala", copied: "Kopyalandı!", summary: "Güncel değerler", csv: "CSV dışa aktar",
+    quick: "Hızlı kıyas", surprise: "Rastgele Seç", indicator: "Gösterge", all: "Tümü", actual: "Gerçek Değer", index: "Endeks (100)",
+    png: "PNG İndir", copy: "Linki Kopyala", copied: "Kopyalandı!", summary: "Güncel değerler", csv: "CSV Dışa Aktar",
     note: "Her değerin altında en son mevcut yıl gösterilir. Grafiğe almak için satıra tıklayın.",
     source: "Veri", geo: "Ülke profilleri", updated: "Son güncelleme", na: "veri yok", remove: "Kaldır",
     min: "En az 2 ülke kalmalı", tabAll: "Tümü", indicatorCol: "Gösterge",
@@ -45,7 +45,14 @@ const PRESETS = [["USA", "CHN", "IND"], ["TUR", "DEU", "JPN"], ["GBR", "FRA", "I
 const INTERESTING = ["ISL", "SGP", "KOR", "CHL", "BWA", "VNM", "EST", "URY", "NZL", "MAR", "KAZ", "RWA", "CRI", "ARE", "IRL", "POL",
   "BRA", "MEX", "IDN", "NGA", "EGY", "ZAF", "ARG", "PER", "PHL", "THA", "MYS", "CHE", "AUT", "PRT", "GRC", "ISR", "QAT", "ETH", "KEN",
   "GEO", "ARM", "MNG", "BGD", "PAK", "LKA", "COL", "CAN", "AUS", "LUX", "MLT", "CYP", "SAU", "UZB", "GHA"];
-const COLORS = ["--c0", "--c1", "--c2", "--c3"];
+const COLORS = ["--series-0", "--series-1", "--series-2", "--series-3"];
+const svg = (d) => `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  moon: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
+  x: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+};
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const $ = (s) => document.querySelector(s);
 const S = { lang: "en", sel: [], ind: "NY.GDP.PCAP.CD", range: "all", mode: "actual", tab: "all",
   countries: {}, indicators: [], categories: {}, meta: null, cache: {}, chart: null };
@@ -119,7 +126,7 @@ function pressed(sel, attr, val) { document.querySelectorAll(sel).forEach((b) =>
 
 function renderTheme() {
   const dark = document.documentElement.dataset.theme === "dark";
-  const b = $("#theme"); b.textContent = dark ? "☀" : "☾"; b.title = b.ariaLabel = t(dark ? "themeDark" : "themeLight");
+  const b = $("#theme"); b.innerHTML = dark ? ICON.sun : ICON.moon; b.title = b.ariaLabel = t(dark ? "themeDark" : "themeLight");
 }
 
 function renderStatic() {
@@ -131,7 +138,7 @@ function renderStatic() {
   const groups = Object.entries(S.categories).map(([k, n]) =>
     `<optgroup label="${esc(n[S.lang])}">${S.indicators.filter((i) => i.category === k).map((i) => `<option value="${i.code}">${esc(i.name[S.lang])}</option>`).join("")}</optgroup>`);
   $("#indicator").innerHTML = groups.join(""); $("#indicator").value = S.ind;
-  $("#chips").innerHTML = S.sel.map((c, i) => `<span class="chip" style="--cc:${color(i)}"><i></i>${esc(cname(c))}<button type="button" data-rm="${c}" aria-label="${t("remove")} ${esc(cname(c))}">×</button></span>`).join("");
+  $("#chips").innerHTML = S.sel.map((c, i) => `<span class="chip" style="--cc:${color(i)}"><i></i>${esc(cname(c))}<button type="button" data-rm="${c}" aria-label="${t("remove")} ${esc(cname(c))}">${ICON.x}</button></span>`).join("");
   $("#presets").innerHTML = PRESETS.map((p) => `<button type="button" class="pill" data-preset="${p.join(",")}">${p.map((c) => S.countries[c]?.iso2 === "GB" ? "UK" : S.countries[c]?.iso2).join(" · ")}</button>`).join("");
   $("#tabs").innerHTML = [["all", t("tabAll")], ...Object.entries(S.categories).map(([k, n]) => [k, n[S.lang]])]
     .map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === S.tab}">${esc(n)}</button>`).join("");
@@ -226,16 +233,17 @@ async function renderChart(data, ind) {
   const { years, datasets, base } = chartData(data);
   $("#chartSub").textContent = S.mode === "index" ? t("indexSub")(base) : `${t("actualSub")} · ${years[0] ?? ""}–${years[years.length - 1] ?? ""}`;
   if (!window.Chart) return;
-  const fg = cssVar("--muted"), grid = cssVar("--line");
+  const fg = cssVar("--color-muted-foreground"), grid = cssVar("--color-border");
   const yfmt = (v) => (S.mode === "index" ? nf(0).format(v) : fmt(v, ind.unit, true));
+  Chart.defaults.font.family = cssVar("--font-sans");
   S.chart?.destroy();
   S.chart = new Chart($("#chart"), {
     type: "line", data: { labels: years, datasets },
     options: {
-      responsive: true, maintainAspectRatio: false, animation: { duration: 250 }, devicePixelRatio: Math.max(2, window.devicePixelRatio || 1),
+      responsive: true, maintainAspectRatio: false, animation: reduceMotion.matches ? false : { duration: 250 }, devicePixelRatio: Math.max(2, window.devicePixelRatio || 1),
       interaction: { mode: "index", intersect: false },
       plugins: {
-        legend: { position: "top", align: "start", labels: { color: cssVar("--fg"), usePointStyle: true, pointStyle: "circle", boxWidth: 8, boxHeight: 8, pointStyleWidth: 9, font: { family: "Inter", weight: 600 } } },
+        legend: { position: "top", align: "start", labels: { color: cssVar("--color-foreground"), usePointStyle: true, pointStyle: "circle", boxWidth: 8, boxHeight: 8, pointStyleWidth: 9, font: { family: "Fira Sans", weight: 600 } } },
         tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${c.parsed.y == null ? t("na") : S.mode === "index" ? nf(1).format(c.parsed.y) : fmt(c.parsed.y, ind.unit)}` } },
       },
       scales: {
@@ -279,10 +287,10 @@ function exportPNG() {
   const src = S.chart.canvas, scale = src.width / src.clientWidth, pad = 28 * scale;
   const W = src.width + pad * 2, H = src.height + pad * 2 + 70 * scale;
   const cv = Object.assign(document.createElement("canvas"), { width: W, height: H }); const g = cv.getContext("2d");
-  g.fillStyle = cssVar("--surface"); g.fillRect(0, 0, W, H);
-  g.fillStyle = cssVar("--fg"); g.font = `700 ${20 * scale}px "Source Serif 4", Georgia, serif`; g.textBaseline = "top";
+  g.fillStyle = cssVar("--color-card"); g.fillRect(0, 0, W, H);
+  g.fillStyle = cssVar("--color-heading"); g.font = `700 ${20 * scale}px "Fira Sans", system-ui, sans-serif`; g.textBaseline = "top";
   g.fillText($("#chartTitle").textContent, pad, pad);
-  g.fillStyle = cssVar("--muted"); g.font = `500 ${12 * scale}px Inter, sans-serif`;
+  g.fillStyle = cssVar("--color-muted-foreground"); g.font = `500 ${12 * scale}px "Fira Sans", sans-serif`;
   g.fillText($("#chartSub").textContent, pad, pad + 28 * scale);
   g.drawImage(src, pad, pad + 50 * scale);
   g.fillText(`Source: World Bank Open Data (CC BY 4.0) · ${S.ind} · World Compare`, pad, H - pad + 4 * scale);
