@@ -1,25 +1,38 @@
 # World Compare
 
-World Bank Open Data ile 2–3 ülkeyi 10 temel göstergede karşılaştıran, %100 statik (build gerektirmeyen) web uygulaması.
+Compare up to 4 countries on 24 World Bank indicators (25 years) — 100% static, no build step, GitHub Pages ready.
 
-## Yapı
-- `index.html`, `styles.css`, `app.js` — vanilla JS ön yüz, Chart.js (CDN)
-- `scripts/fetch_data.py` — World Bank API v2'den son 25 yılın verisini çeker (yalnızca standart kütüphane)
-- `data/` — `countries.json`, `indicators.json`, `meta.json` ve gösterge başına `<KOD>.json` (`{"TUR":[[yıl,değer],...]}`)
-- `.github/workflows/update-data.yml` — her ayın 1'inde ve manuel olarak veriyi günceller, değişiklik varsa commit eder
+## Features
+- 24 indicators in 5 categories (Economy, People, Work & Tech, Energy, Health & Edu)
+- Country profile strip (flag, capital, continent, currency, area)
+- Auto-insights (leader, ratio/gap, fastest 10-year change) computed in the browser
+- KPI cards, category-filtered summary table, 5Y / 10Y / All ranges, Actual vs Index = 100
+- Download PNG (with title + source), Export CSV, shareable URLs, EN / TR, Light / Dark
+- Quick presets and "Surprise me"
 
-## Yerel çalıştırma
+## Structure
+- `index.html`, `styles.css`, `app.js`, `favicon.svg` — vanilla JS + Chart.js (CDN)
+- `scripts/fetch_data.py` — World Bank API v2 + country profiles (standard library only, retry + timeout)
+- `scripts/validate_data.py` — ≥200 countries, 24 non-empty indicator files, core indicators present; exits 1 on failure
+- `data/` — `countries.json`, `indicators.json` (with categories), `meta.json`, one `<CODE>.json` per indicator (`{"TUR":[[year,value],...]}`)
+- `.github/workflows/update-data.yml` — monthly (1st) + manual; fetch → validate → commit only if data changed
+
+Country profiles: REST Countries v3.1 is tried first. Its v1–v4 endpoints were retired (v5 requires an API key), so the script
+falls back to the open [mledoze/countries](https://github.com/mledoze/countries) dataset REST Countries is built on. If both fail,
+previous profile fields in `countries.json` are kept.
+
+## Run locally
 ```bash
-python3 scripts/fetch_data.py   # veriyi indir / güncelle
-python3 -m http.server 8000     # http://localhost:8000
+python3 scripts/fetch_data.py && python3 scripts/validate_data.py
+python3 -m http.server 8000   # http://localhost:8000
 ```
-Paylaşım linki örneği: `?c=TUR,DEU,JPN&ind=NY.GDP.PCAP.CD&lang=tr`
+Share URL: `?c=TUR,DEU,JPN&ind=NY.GDP.PCAP.CD&lang=tr&range=10&mode=index`
 
 ## GitHub Pages
-1. Depoyu GitHub'a gönderin (`main` dalı).
-2. Settings → Pages → Source: "Deploy from a branch", Branch: `main`, klasör `/ (root)`.
-3. Settings → Actions → General → Workflow permissions: "Read and write permissions" (otomatik commit için).
-4. İsterseniz Actions → "Update data" → "Run workflow" ile veriyi hemen yenileyin.
+1. Push to `main`.
+2. Settings → Pages → Deploy from a branch → `main` / `(root)`.
+3. Settings → Actions → General → Workflow permissions → "Read and write permissions".
+4. Optional: Actions → "Update data" → Run workflow.
 
-## Lisans / Atıf
-Veriler: [World Bank Open Data](https://data.worldbank.org/), CC BY 4.0.
+## Attribution
+Data: [World Bank Open Data](https://data.worldbank.org/) (CC BY 4.0). Country profiles: mledoze/countries (ODbL).

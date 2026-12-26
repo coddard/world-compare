@@ -1,54 +1,107 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>World Compare</title>
-  <meta name="description" content="World Bank verileriyle ülke ve ekonomi kıyaslayıcı">
+  <title>World Compare — Country & Economy Comparison</title>
+  <meta name="description" content="Compare countries side by side on 24 World Bank indicators: economy, people, work & tech, energy, health and education.">
+  <meta name="theme-color" content="#14213d">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="World Compare — Country & Economy Comparison">
+  <meta property="og:description" content="Compare up to 4 countries on 24 World Bank indicators with charts, insights and shareable links.">
+  <meta property="og:image" content="favicon.svg">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // apply theme before first paint
+    (function () { var t = localStorage.getItem("wc-theme"); if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.dataset.theme = t; })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="top">
-    <h1>World Compare</h1>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="tr">TR</button>
-      <button type="button" data-lang="en">EN</button>
+    <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28"><span>World Compare</span></a>
+    <div class="top-actions">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="tr">TR</button>
+      </div>
+      <button type="button" id="theme" class="icon-btn" aria-label="Toggle theme"></button>
     </div>
   </header>
 
   <main>
-    <section class="controls">
+    <section class="hero">
+      <h1 data-i18n="headline">How do countries compare?</h1>
+      <p class="lede" data-i18n="lede">24 World Bank indicators, 25 years, up to 4 countries side by side.</p>
+    </section>
+
+    <section class="card controls">
       <div class="picker">
-        <label for="search" data-i18n="pick">Ülke seçin (2–3)</label>
+        <label for="search" data-i18n="pick">Countries</label>
         <div class="chips" id="chips"></div>
         <div class="combo">
-          <input id="search" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results">
+          <input id="search" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
           <ul id="results" role="listbox" hidden></ul>
         </div>
+        <div class="presets">
+          <span class="muted" data-i18n="quick">Quick compare</span>
+          <div id="presets"></div>
+          <button type="button" id="surprise" class="pill accent"><span aria-hidden="true">🎲</span> <span data-i18n="surprise">Surprise me</span></button>
+        </div>
       </div>
-      <div class="ind">
-        <label for="indicator" data-i18n="indicator">Gösterge</label>
-        <select id="indicator"></select>
-      </div>
-      <button type="button" id="copy" class="btn" data-i18n="copy">Linki Kopyala</button>
     </section>
 
-    <section>
-      <h2 data-i18n="summary">Güncel özet</h2>
-      <div class="table-wrap"><table id="cards"></table></div>
+    <section class="identity" id="identity" aria-label="Country profiles"></section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <div class="ind">
+          <label for="indicator" data-i18n="indicator">Indicator</label>
+          <select id="indicator"></select>
+        </div>
+        <div class="chart-tools">
+          <div class="seg" role="group" aria-label="Range" id="range">
+            <button type="button" data-range="5">5Y</button>
+            <button type="button" data-range="10">10Y</button>
+            <button type="button" data-range="all" data-i18n="all">All</button>
+          </div>
+          <div class="seg" role="group" aria-label="Mode" id="mode">
+            <button type="button" data-mode="actual" data-i18n="actual">Actual</button>
+            <button type="button" data-mode="index" data-i18n="index">Index = 100</button>
+          </div>
+        </div>
+      </div>
+      <div class="insights" id="insights" aria-live="polite"></div>
+      <div class="kpis" id="kpis"></div>
+      <h2 id="chartTitle" class="chart-title"></h2>
+      <p id="chartSub" class="muted small"></p>
+      <div class="chart-box"><canvas id="chart" role="img" aria-label="Line chart"></canvas></div>
+      <div class="actions">
+        <button type="button" class="btn" id="png"><span data-i18n="png">Download PNG</span></button>
+        <button type="button" class="btn" id="copy"><span data-i18n="copy">Copy link</span></button>
+      </div>
     </section>
 
-    <section>
-      <h2 id="chartTitle"></h2>
-      <div class="chart-box"><canvas id="chart" aria-label="chart" role="img"></canvas></div>
+    <section class="card">
+      <div class="table-head">
+        <h2 data-i18n="summary">Latest values</h2>
+        <button type="button" class="btn" id="csv" data-i18n="csv">Export CSV</button>
+      </div>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="table-wrap"><table id="table"></table></div>
+      <p class="muted small" data-i18n="note">Most recent available year shown under each value. Click a row to chart it.</p>
     </section>
   </main>
 
   <footer>
-    <p><span data-i18n="source">Veri kaynağı</span>: <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Open Data</a> (CC BY 4.0)</p>
-    <p><span data-i18n="updated">Son güncelleme</span>: <time id="updated">–</time></p>
+    <p><span data-i18n="source">Data</span>: <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Open Data</a> (CC BY 4.0) · <span data-i18n="geo">Country profiles</span>: <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">mledoze/countries</a> (ODbL)</p>
+    <p><span data-i18n="updated">Last updated</span>: <time id="updated">–</time></p>
   </footer>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>

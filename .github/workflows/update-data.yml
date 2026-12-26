@@ -23,6 +23,8 @@ jobs:
           python-version: "3.12"
       - name: Fetch World Bank data
         run: python scripts/fetch_data.py
+      - name: Validate data (stops the job before any commit on failure)
+        run: python scripts/validate_data.py
       - name: Commit & push if data changed
         run: |
           # meta.json always changes (timestamp); only commit when indicator data changed

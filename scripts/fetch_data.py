@@ -16,19 +16,42 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 YEARS = 25
 TIMEOUT = 60
-RETRIES = 5
+RETRIES = 4
 
+# (code, category, tr, en, unit, higher_is_better)
 INDICATORS = [
-    ("NY.GDP.PCAP.CD", "Kişi başı GSYH (cari US$)", "GDP per capita (current US$)", "usd"),
-    ("NY.GDP.MKTP.KD.ZG", "GSYH büyüme oranı (%)", "GDP growth (annual %)", "pct"),
-    ("FP.CPI.TOTL.ZG", "Enflasyon, TÜFE (%)", "Inflation, consumer prices (%)", "pct"),
-    ("SP.POP.TOTL", "Toplam nüfus", "Population, total", "num"),
-    ("SP.DYN.LE00.IN", "Doğuşta beklenen yaşam süresi (yıl)", "Life expectancy at birth (years)", "years"),
-    ("SL.UEM.TOTL.ZS", "İşsizlik oranı (%)", "Unemployment rate (%)", "pct"),
-    ("IT.NET.USER.ZS", "İnternet kullanım oranı (%)", "Individuals using the Internet (%)", "pct"),
-    ("EG.FEC.RNEW.ZS", "Yenilenebilir enerji tüketimi (%)", "Renewable energy consumption (%)", "pct"),
-    ("SH.XPD.CHEX.GD.ZS", "Sağlık harcaması / GSYH (%)", "Health expenditure (% of GDP)", "pct"),
-    ("SE.XPD.TOTL.GD.ZS", "Eğitim harcaması / GSYH (%)", "Education expenditure (% of GDP)", "pct"),
+    ("NY.GDP.PCAP.CD", "economy", "Kişi başı GSYH (cari US$)", "GDP per capita (current US$)", "usd", True),
+    ("NY.GDP.PCAP.PP.CD", "economy", "Kişi başı GSYH, SAGP (cari int. $)", "GDP per capita, PPP (current int. $)", "usd", True),
+    ("NY.GDP.MKTP.KD.ZG", "economy", "GSYH büyümesi (yıllık %)", "GDP growth (annual %)", "pct", True),
+    ("FP.CPI.TOTL.ZG", "economy", "Enflasyon, TÜFE (%)", "Inflation, consumer prices (%)", "pct", False),
+    ("NE.EXP.GNFS.ZS", "economy", "İhracat (GSYH %)", "Exports (% of GDP)", "pct", None),
+    ("BX.KLT.DINV.WD.GD.ZS", "economy", "Doğrudan yabancı yatırım, net giriş (GSYH %)", "FDI, net inflows (% of GDP)", "pct", None),
+    ("SP.POP.TOTL", "people", "Toplam nüfus", "Population, total", "num", None),
+    ("SP.DYN.LE00.IN", "people", "Doğuşta beklenen yaşam süresi (yıl)", "Life expectancy at birth (years)", "years", True),
+    ("SP.DYN.TFRT.IN", "people", "Doğurganlık hızı (kadın başına doğum)", "Fertility rate (births per woman)", "dec", None),
+    ("SP.URB.TOTL.IN.ZS", "people", "Kentsel nüfus (%)", "Urban population (%)", "pct", None),
+    ("SI.POV.GINI", "people", "Gini endeksi", "Gini index", "dec", False),
+    ("SL.UEM.TOTL.ZS", "work", "İşsizlik oranı (%)", "Unemployment (%)", "pct", False),
+    ("SL.UEM.1524.ZS", "work", "Genç işsizliği, 15-24 (%)", "Youth unemployment, 15-24 (%)", "pct", False),
+    ("IT.NET.USER.ZS", "work", "İnternet kullanıcıları (%)", "Internet users (%)", "pct", True),
+    ("GB.XPD.RSDV.GD.ZS", "work", "Ar-Ge harcaması (GSYH %)", "R&D expenditure (% of GDP)", "pct", True),
+    ("TX.VAL.TECH.MF.ZS", "work", "Yüksek teknoloji ihracatı (imalat ihracatı %)", "High-tech exports (% of manufactured exports)", "pct", True),
+    ("EG.FEC.RNEW.ZS", "energy", "Yenilenebilir enerji tüketimi (%)", "Renewable energy consumption (%)", "pct", True),
+    ("EG.ELC.ACCS.ZS", "energy", "Elektriğe erişim (nüfus %)", "Access to electricity (% of population)", "pct", True),
+    ("AG.LND.FRST.ZS", "energy", "Orman alanı (arazi %)", "Forest area (% of land)", "pct", True),
+    (["EN.GHG.CO2.PC.CE.AR5", "EN.ATM.CO2E.PC"], "energy", "Kişi başı CO2 emisyonu (ton CO2e)", "CO2 emissions per capita (t CO2e)", "dec", False),
+    ("SH.XPD.CHEX.GD.ZS", "health", "Sağlık harcaması (GSYH %)", "Health expenditure (% of GDP)", "pct", None),
+    ("SE.XPD.TOTL.GD.ZS", "health", "Eğitim harcaması (GSYH %)", "Education expenditure (% of GDP)", "pct", None),
+    ("SH.MED.PHYS.ZS", "health", "Hekim sayısı (1.000 kişi başına)", "Physicians (per 1,000 people)", "dec", True),
+    ("SE.ADT.LITR.ZS", "health", "Yetişkin okuryazarlık oranı (%)", "Adult literacy rate (%)", "pct", True),
+]
+CATEGORIES = {"economy": {"tr": "Ekonomi", "en": "Economy"}, "people": {"tr": "Nüfus & Toplum", "en": "People"},
+              "work": {"tr": "İş & Teknoloji", "en": "Work & Tech"}, "energy": {"tr": "Enerji & Çevre", "en": "Energy"},
+              "health": {"tr": "Sağlık & Eğitim", "en": "Health & Edu"}}
+GEO_SOURCES = [
+    "https://restcountries.com/v3.1/all?fields=cca3,capital,region,area,currencies,flag",
+    # REST Countries v1-v4 were retired (v5 needs an API key); this is the open dataset REST Countries was built on
+    "https://raw.githubusercontent.com/mledoze/countries/master/countries.json",
 ]
 
 
@@ -42,7 +65,7 @@ def get_json(url):
             if isinstance(payload, list) and payload and isinstance(payload[0], dict) and "message" in payload[0]:
                 raise RuntimeError(payload[0]["message"])
             return payload
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, RuntimeError, ConnectionError) as e:
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, RuntimeError, ConnectionError, OSError) as e:
             last = e
             wait = 2 ** attempt
             print(f"  retry {attempt + 1}/{RETRIES} in {wait}s: {e}", file=sys.stderr)
@@ -79,6 +102,48 @@ def fetch_countries():
     return dict(sorted(countries.items(), key=lambda kv: kv[1]["name"]))
 
 
+def fetch_geo():
+    """Capital/region/area/currency/flag keyed by ISO3. Returns {} if every source fails."""
+    for url in GEO_SOURCES:
+        try:
+            rows = get_json(url)
+            if not isinstance(rows, list) or len(rows) < 150:
+                raise RuntimeError("unexpected payload")
+            geo = {}
+            for r in rows:
+                cur = r.get("currencies") or {}
+                code = next(iter(cur), None)
+                geo[r["cca3"]] = {
+                    "capital": (r.get("capital") or [None])[0],
+                    "continent": r.get("region"),
+                    "area": r.get("area"),
+                    "currency": {"code": code, "symbol": (cur.get(code) or {}).get("symbol")} if code else None,
+                    "flag": r.get("flag"),
+                }
+            print(f"  geo: {len(geo)} entries from {url}")
+            return geo
+        except Exception as e:  # graceful fallback
+            print(f"  geo source failed ({url}): {e}", file=sys.stderr)
+    return {}
+
+
+def fetch_indicator(codes, start, end, countries):
+    for code in ([codes] if isinstance(codes, str) else codes):
+        try:
+            rows = get_all(f"country/all/indicator/{code}", {"date": f"{start}:{end}", "per_page": 20000})
+        except RuntimeError as e:
+            print(f"  {code} unavailable: {e}", file=sys.stderr)
+            continue
+        series = {}
+        for r in rows:
+            iso3 = r.get("countryiso3code")
+            if iso3 in countries and r.get("value") is not None:
+                series.setdefault(iso3, {})[int(r["date"])] = round(float(r["value"]), 4)
+        if series:
+            return code, {k: [[y, v] for y, v in sorted(s.items())] for k, s in sorted(series.items())}
+    raise RuntimeError(f"No data for {codes}")
+
+
 def main():
     DATA.mkdir(exist_ok=True)
     end = date.today().year
@@ -86,27 +151,26 @@ def main():
     print("Fetching countries…")
     countries = fetch_countries()
     print(f"  {len(countries)} countries")
+    geo = fetch_geo()
+    old = {}
+    if not geo and (DATA / "countries.json").exists():
+        old = json.loads((DATA / "countries.json").read_text(encoding="utf-8"))
+        print("  keeping previous geo fields", file=sys.stderr)
+    for iso3, c in countries.items():
+        g = geo.get(iso3) or {k: old.get(iso3, {}).get(k) for k in ("capital", "continent", "area", "currency", "flag")}
+        c.update({k: v for k, v in g.items() if v is not None})
 
     meta_ind = []
-    for code, tr, en, unit in INDICATORS:
-        print(f"Fetching {code}…")
-        rows = get_all(f"country/all/indicator/{code}", {"date": f"{start}:{end}", "per_page": 20000})
-        series = {}
-        for r in rows:
-            iso3 = r.get("countryiso3code")
-            if iso3 not in countries or r.get("value") is None:
-                continue
-            series.setdefault(iso3, {})[r["date"]] = round(float(r["value"]), 4)
-        # compact: {"ISO3": [[year, value], ...]} sorted by year
-        compact = {k: [[int(y), v] for y, v in sorted(s.items())] for k, s in sorted(series.items())}
-        if not compact:
-            raise RuntimeError(f"No data for {code}")
+    for codes, cat, tr, en, unit, hib in INDICATORS:
+        print(f"Fetching {codes}…")
+        code, compact = fetch_indicator(codes, start, end, countries)
         (DATA / f"{code}.json").write_text(json.dumps(compact, separators=(",", ":")), encoding="utf-8")
-        print(f"  {len(compact)} countries with data")
-        meta_ind.append({"code": code, "name": {"tr": tr, "en": en}, "unit": unit})
+        print(f"  {code}: {len(compact)} countries")
+        meta_ind.append({"code": code, "category": cat, "name": {"tr": tr, "en": en}, "unit": unit, "higherIsBetter": hib})
 
     (DATA / "countries.json").write_text(json.dumps(countries, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (DATA / "indicators.json").write_text(json.dumps(meta_ind, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (DATA / "indicators.json").write_text(json.dumps({"categories": CATEGORIES, "indicators": meta_ind},
+                                                     ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (DATA / "meta.json").write_text(json.dumps({
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "World Bank Open Data",
