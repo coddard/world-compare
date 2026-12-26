@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Compare</title>
+  <meta name="description" content="World Bank verileriyle ülke ve ekonomi kıyaslayıcı">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <h1>World Compare</h1>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="tr">TR</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="controls">
+      <div class="picker">
+        <label for="search" data-i18n="pick">Ülke seçin (2–3)</label>
+        <div class="chips" id="chips"></div>
+        <div class="combo">
+          <input id="search" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results">
+          <ul id="results" role="listbox" hidden></ul>
+        </div>
+      </div>
+      <div class="ind">
+        <label for="indicator" data-i18n="indicator">Gösterge</label>
+        <select id="indicator"></select>
+      </div>
+      <button type="button" id="copy" class="btn" data-i18n="copy">Linki Kopyala</button>
+    </section>
+
+    <section>
+      <h2 data-i18n="summary">Güncel özet</h2>
+      <div class="table-wrap"><table id="cards"></table></div>
+    </section>
+
+    <section>
+      <h2 id="chartTitle"></h2>
+      <div class="chart-box"><canvas id="chart" aria-label="chart" role="img"></canvas></div>
+    </section>
+  </main>
+
+  <footer>
+    <p><span data-i18n="source">Veri kaynağı</span>: <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Open Data</a> (CC BY 4.0)</p>
+    <p><span data-i18n="updated">Son güncelleme</span>: <time id="updated">–</time></p>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
