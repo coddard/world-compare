@@ -36,3 +36,6 @@ Share URL: `?c=TUR,DEU,JPN&ind=NY.GDP.PCAP.CD&lang=tr&range=10&mode=index`
 
 ## Attribution
 Data: [World Bank Open Data](https://data.worldbank.org/) (CC BY 4.0). Country profiles: mledoze/countries (ODbL).
+
+## Releasing
+GitHub Pages caches files for 10 minutes. When `app.js` or `styles.css` change, bump the `?v=` query in `index.html` so visitors never get a new page with an old script.
