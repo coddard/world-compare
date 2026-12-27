@@ -26,6 +26,9 @@ for iso3, c in countries.items():
     if len(iso3) != 3 or not c.get("name"):
         errors.append(f"countries.json: bad entry {iso3}")
 with_geo = sum(1 for c in countries.values() if c.get("capital"))
+missing_geo = [k for k, c in countries.items() if not (c.get("capital") and c.get("currency") and c.get("area"))]
+if missing_geo:
+    print(f"WARN: incomplete profile for {missing_geo}", file=sys.stderr)
 if with_geo < MIN_COUNTRIES * 0.8:
     print(f"WARN: only {with_geo} countries have geo info", file=sys.stderr)
 

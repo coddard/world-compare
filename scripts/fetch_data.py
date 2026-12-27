@@ -102,6 +102,18 @@ def fetch_countries():
     return dict(sorted(countries.items(), key=lambda kv: kv[1]["name"]))
 
 
+# World Bank ISO3 -> dataset code where they differ
+GEO_ALIASES = {"XKX": "UNK"}  # Kosovo
+# Manual corrections applied on top of the fetched profiles
+GEO_OVERRIDES = {
+    # Channel Islands = Jersey + Guernsey (Bailiwick) in World Bank data
+    "CHI": {"capital": "Saint Helier / St. Peter Port", "continent": "Europe", "area": 194,
+            "currency": {"code": "GBP", "symbol": "£"}, "flag": None},
+    "MAC": {"capital": "Macau"},  # city-state, source leaves capital empty
+    "PSE": {"currency": {"code": "ILS", "symbol": "₪"}},  # source lists EGP first; ILS is the main currency in use
+}
+
+
 def fetch_geo():
     """Capital/region/area/currency/flag keyed by ISO3. Returns {} if every source fails."""
     for url in GEO_SOURCES:
@@ -157,7 +169,8 @@ def main():
         old = json.loads((DATA / "countries.json").read_text(encoding="utf-8"))
         print("  keeping previous geo fields", file=sys.stderr)
     for iso3, c in countries.items():
-        g = geo.get(iso3) or {k: old.get(iso3, {}).get(k) for k in ("capital", "continent", "area", "currency", "flag")}
+        g = geo.get(GEO_ALIASES.get(iso3, iso3)) or {k: old.get(iso3, {}).get(k) for k in ("capital", "continent", "area", "currency", "flag")}
+        g = {**g, **GEO_OVERRIDES.get(iso3, {})} if geo else g
         c.update({k: v for k, v in g.items() if v is not None})
 
     meta_ind = []
